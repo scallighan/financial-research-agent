@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Research</title>
+  </head>
+  <body>
+    <div id="app">
+      <header><div><span class="eyebrow">MICROSOFT AGENT FRAMEWORK</span><h1>Financial Research</h1></div>
+        <div class="header-actions"><button id="history-toggle" data-local-action aria-controls="history-drawer" aria-haspopup="dialog">Research history</button>
+        <button id="signin">Sign in</button></div></header>
+      <p id="demo" class="notice" hidden>DEMO MODE - synthetic output only. No financial or workplace sources are queried.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="activity" role="status" aria-live="polite"></p>
+      <div class="layout">
+        <dialog id="history-drawer" aria-labelledby="history-title">
+          <div class="section-title"><h2 id="history-title">Research history</h2><button id="history-close" data-local-action>Close history</button></div>
+          <button id="refresh">Refresh history</button><nav id="history"></nav>
+        </dialog>
+        <main>
+          <section class="investigation-section">
+            <details id="investigation" open><summary>Start an investigation</summary>
+            <div class="presets" role="group" aria-label="Sample investigations">
+              <button type="button" data-preset="comparison">GME / AMC / KOSS comparison</button>
+              <button type="button" data-preset="gme">GME Deep dive</button>
+            </div>
+            <form id="research">
+              <label for="objective">Research objective</label>
+              <textarea id="objective" minlength="10" maxlength="4000" required placeholder="Choose a sample above, or describe your own investigation.">Compare GME, AMC, and KOSS using the latest available official filings and earnings. Examine liquidity, cash runway, dilution, valuation inputs, trading-data limitations, and verified catalysts versus market narratives. Build conditional upside/base/downside scenarios with citations and as-of dates; do not invent short interest or predict a short squeeze.</textarea>
+              <label for="tickers">Tickers (comma separated, optional)</label>
+              <input id="tickers" value="GME, AMC, KOSS" placeholder="GME, AMC, KOSS" />
+              <div class="workplace-option">
+                <label class="check"><input id="workplace" type="checkbox" /> Include relevant OneDrive/SharePoint files and email</label>
+                <button id="workiq-connect" type="button" aria-haspopup="dialog" aria-controls="workiq-authorization" disabled>Connect Work IQ</button>
+                <span id="workiq-connected" class="workiq-connected" role="status" hidden>Connected to Work IQ</span>
+              </div>
+              <button id="create" type="submit">Generate research plan</button>
+              <span id="planning-spinner" class="evidence-spinner" role="img" aria-label="Generating research plan" hidden></span>
+            </form>
+            </details>
+          </section>
+          <dialog id="workiq-authorization" aria-labelledby="workiq-title" aria-describedby="workiq-status">
+            <div class="section-title"><h2 id="workiq-title">Work IQ connection</h2><button id="workiq-close" type="button" data-local-action>Close connection dialog</button></div>
+            <p id="workiq-status" role="status" aria-live="polite"></p>
+            <div id="workiq-links" class="actions"></div>
+            <button id="workiq-check" type="button">Check connection again</button>
+          </dialog>
+          <section id="workspace" hidden>
+            <div class="section-title"><h2 id="run-title"></h2><span id="run-status" class="badge"></span></div>
+            <div class="original-request"><h3>Original ask</h3><p id="original-ask"></p><p id="original-context" class="muted"></p></div>
+            <label class="check xray-switch"><input id="xray" type="checkbox" checked /> X-ray vision: show actual agent and tool calls</label>
+            <p class="muted xray-help">Expand an X-ray section, then Input / output to inspect calls.</p>
+            <div id="planning-activity"></div>
+            <p id="run-error" class="error" hidden></p>
+            <ol id="steps"></ol>
+            <details id="editor"><summary>Edit plan, dependencies, or step order</summary>
+              <p>Use dependency order; the final report must depend on every other step. Editing invalidates previous results.</p>
+              <label for="plan-json">Research plan (JSON)</label><textarea id="plan-json" spellcheck="false"></textarea>
+            </details>
+            <div class="actions">
+              <button id="approve">Approve and run</button><button id="resume" hidden>Resume approved plan</button>
+              <button id="recover" hidden>Reapprove and retry</button><button id="download" hidden>Download report</button>
+              <button id="workiq-connect-run" type="button" aria-haspopup="dialog" aria-controls="workiq-authorization" hidden>Connect Work IQ</button>
+              <span id="workiq-connected-run" class="workiq-connected" role="status" hidden>Connected to Work IQ</span>
+            </div>
+            <article id="report" hidden></article>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
