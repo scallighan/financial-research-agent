@@ -2,6 +2,17 @@ data "azuread_service_principal" "foundry" {
   client_id = "18a66f5f-dbdf-4c17-9dd7-1634712a9cbe"
 }
 
+data "azuread_users" "tenant_research_users" {
+  count      = var.allow_all_tenant_users ? 1 : 0
+  return_all = true
+}
+
+locals {
+  tenant_research_user_ids = var.allow_all_tenant_users ? setsubtract(
+    toset(data.azuread_users.tenant_research_users[0].object_ids), var.user_object_ids
+  ) : toset([])
+}
+
 resource "random_uuid" "api_scope" {}
 
 resource "azuread_application" "api" {

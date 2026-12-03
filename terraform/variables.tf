@@ -143,6 +143,17 @@ variable "user_object_ids" {
   default     = []
 }
 
+variable "allow_all_tenant_users" {
+  type        = bool
+  description = "Authorize all tenant user accounts, including guests, discovered at Terraform apply time. Future users are included on the next apply; grants no Microsoft 365 source-data or telemetry access."
+  default     = false
+
+  validation {
+    condition     = !var.allow_all_tenant_users || var.manage_iq_connections || var.gateway_workiq_tool_server_id != null
+    error_message = "Tenant-wide access requires managed IQ routes or an explicit Work IQ tool-server ID; workspace-wide tool access is not permitted."
+  }
+}
+
 variable "ui_additional_redirect_uris" {
   type        = set(string)
   description = "Additional exact SPA redirect URIs, such as http://localhost:8000/ for development."

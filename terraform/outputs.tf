@@ -18,6 +18,11 @@ output "foundry_project_id" {
   value = azapi_resource.project.id
 }
 
+output "tenant_research_users_count" {
+  description = "Number of tenant user accounts discovered for runtime access, or zero when tenant-wide access is disabled."
+  value       = var.allow_all_tenant_users ? length(data.azuread_users.tenant_research_users[0].object_ids) : 0
+}
+
 output "model_deployment_name" {
   value = azapi_resource.model.name
 }

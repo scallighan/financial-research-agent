@@ -84,12 +84,90 @@ run "bootstrap_without_runtime_routes" {
 
   assert {
     condition = (
+      length(data.azuread_users.tenant_research_users) == 0 &&
+      length(azurerm_role_assignment.tenant_users_foundry) == 0 &&
+      length(azurerm_role_assignment.tenant_users_gateway_workplace) == 0
+    )
+    error_message = "Tenant-wide access must remain opt-in."
+  }
+
+  assert {
+    condition = (
       contains(keys(azapi_resource.gateway_foundry_provider.body.properties.foundry), "endpoint") &&
       contains(azapi_resource.gateway_model.body.properties.supportedEndpoints, "/v1/responses") &&
       alltrue([for endpoint in azapi_resource.gateway_model.body.properties.supportedEndpoints : startswith(endpoint, "/")])
     )
     error_message = "Gateway projection requires an explicit Foundry backend endpoint and root-relative model API paths."
   }
+}
+
+run "tenant_wide_access_discovers_users_and_scopes_runtime_roles" {
+  command = plan
+
+  variables {
+    allow_all_tenant_users       = true
+    gateway_workiq_tool_server_id = "/subscriptions/66666666-6666-4666-8666-666666666666/resourceGroups/test/providers/Microsoft.ApiManagement/aigateways/test/workspaces/default/toolServers/workiq"
+    user_object_ids              = ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"]
+  }
+
+  override_data {
+    target          = data.azuread_users.tenant_research_users[0]
+    override_during = plan
+    values = {
+      object_ids = [
+        "22222222-2222-4222-8222-222222222222",
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      ]
+    }
+  }
+
+  override_resource {
+    target          = azapi_resource.project
+    override_during = plan
+    values = {
+      id = "/subscriptions/66666666-6666-4666-8666-666666666666/resourceGroups/test/providers/Microsoft.CognitiveServices/accounts/research/projects/research"
+      output = {
+        identity = { principalId = "99999999-9999-4999-8999-999999999999" }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      data.azuread_users.tenant_research_users[0].return_all &&
+      toset(keys(azurerm_role_assignment.tenant_users_foundry)) == toset(["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"]) &&
+      toset(keys(azurerm_role_assignment.tenant_users_gateway_workplace)) == toset([
+        "22222222-2222-4222-8222-222222222222", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      ]) &&
+      alltrue([for id, role in azurerm_role_assignment.tenant_users_foundry :
+        role.principal_id == id && role.principal_type == "User" &&
+        role.scope == azapi_resource.project.id && role.role_definition_name == "Foundry User"
+      ]) &&
+      alltrue([for id, role in azurerm_role_assignment.tenant_users_gateway_workplace :
+        role.principal_id == id && role.principal_type == "User" &&
+        role.scope == var.gateway_workiq_tool_server_id &&
+        endswith(role.role_definition_id, local.gateway_roles.tools_user)
+      ]) &&
+      toset(keys(azurerm_role_assignment.gateway_metrics_readers)) == var.user_object_ids
+    )
+    error_message = "Discovered tenant users must receive only runtime roles, without duplicating existing/deployer grants or adding telemetry access."
+  }
+}
+
+run "tenant_wide_access_rejects_workspace_fallback" {
+  command = plan
+
+  variables {
+    allow_all_tenant_users = true
+  }
+
+  override_data {
+    target = data.azuread_users.tenant_research_users[0]
+    values = { object_ids = [] }
+  }
+
+  expect_failures = [var.allow_all_tenant_users]
 }
 
 run "reject_missing_routes_before_agent_deployment" {

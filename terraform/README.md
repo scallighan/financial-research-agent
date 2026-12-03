@@ -442,6 +442,19 @@ in Terraform does not change an existing toolbox connection.
    does not replace toolbox/provider consent or expand the user's source access.
    Allow time for new role assignments and federation to propagate.
 
+   To authorize every user account in this tenant, set
+   `TF_VAR_allow_all_tenant_users=true`. Terraform discovers the tenant's user
+   accounts and grants **Foundry User** on this project and **AI Gateway Tools
+   User** on the Work IQ route. This includes current member/guest accounts, not
+   service principals or users from other tenants without a guest account here.
+   **Run Terraform apply again to include newly created users.** Directory read
+   access is required, but directory group creation and Entra P1/P2 are not.
+   Allow Azure RBAC to propagate, then sign out/in and retry **Connect Work IQ**. No telemetry-reader,
+   administrator, shared-account, app-only Microsoft 365, or source-data
+   permissions are granted by this flag. Per-user consent and source ACLs still
+   apply. The flag defaults to false; explicit `user_object_ids` keep their
+   existing grants.
+
 ### Activate WorkIQ backend OBO
 
 Terraform creates a single-tenant exchange app exposing `FederationApp.Access`,

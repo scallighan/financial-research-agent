@@ -125,6 +125,14 @@ resource "azurerm_role_assignment" "users_gateway_workplace" {
   principal_type     = "User"
 }
 
+resource "azurerm_role_assignment" "tenant_users_gateway_workplace" {
+  for_each           = local.tenant_research_user_ids
+  scope              = var.manage_iq_connections ? azapi_resource.gateway_workiq[0].id : coalesce(var.gateway_workiq_tool_server_id, local.gateway_workspace_id)
+  role_definition_id = "/subscriptions/${var.subscription_id}/providers/Microsoft.Authorization/roleDefinitions/${local.gateway_roles.tools_user}"
+  principal_id       = each.value
+  principal_type     = "User"
+}
+
 data "azuread_service_principal" "workiq" {
   client_id = var.workiq_backend_application_id
 

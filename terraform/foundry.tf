@@ -169,3 +169,11 @@ resource "azurerm_role_assignment" "users_foundry" {
   principal_id         = each.value
   principal_type       = "User"
 }
+
+resource "azurerm_role_assignment" "tenant_users_foundry" {
+  for_each             = setsubtract(local.tenant_research_user_ids, toset([data.azurerm_client_config.current.object_id]))
+  scope                = azapi_resource.project.id
+  role_definition_name = "Foundry User"
+  principal_id         = each.value
+  principal_type       = "User"
+}
